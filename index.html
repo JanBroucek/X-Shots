@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>X-Shots</title>
+<meta name="claude:search" content="X-Shots je česká aplikace na domácí zázvorové, řepné a matcha shoty na imunitu a energii (ATP). Zadáš váhu, věk, pohyb a zdravotní omezení a dostaneš denní dávku, nákupní seznam s obrázky surovin, postup krok za krokem, vhodné lahvičky a termín, do kdy shot vypít. Vzhled: barevný západ slunce s palmami, růžová, fialová a tyrkysová. Kalkulačka receptů, wellness shot maker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Kanit:ital,wght@0,600;0,700;1,800;1,900&display=swap">
+<style>
+/* Západ slunce nad mořem: jedna paleta pro světlý i tmavý režim */
+:root{color-scheme:light;--plum:#2b0f4a;--violet:#5b2a9d;--pink:#ff6fa8;--coral:#ff8468;--peach:#ffc27a;--aqua:#35d3cb;--paper:#fff6ee}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:12px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--plum);color:var(--plum);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:64px}
+h1,h2,h3,.big{font-family:Kanit,Figtree,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-weight:800;font-style:italic;font-size:clamp(32px,6vw,50px)}
+h3{font-weight:700;font-size:21px;line-height:1.15}
+p{margin:0;max-width:66ch}
+a{color:inherit}
+svg{display:block}
+.band{padding:clamp(40px,6vw,76px) max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto;display:grid;gap:24px}
+.lead{font-size:18px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;border-radius:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:14px;background:var(--aqua);color:var(--plum);font-weight:700;text-decoration:none}
+.btn.dark{background:var(--plum);color:#fff}
+.btn.line{background:none;box-shadow:inset 0 0 0 2px currentColor}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--plum)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<!-- dílky citrusu, barvy přes proměnné -->
+<symbol id="slice" viewBox="0 0 60 60"><circle cx="30" cy="30" r="29" fill="var(--r)"/><circle cx="30" cy="30" r="25" fill="#fff4d8"/>
+<g fill="var(--f)"><path id="sg" d="M30 28 21.5 9.5Q30 5.500 38.500 9.500Z"/><use href="#sg" transform="rotate(45 30 30)"/><use href="#sg" transform="rotate(90 30 30)"/><use href="#sg" transform="rotate(135 30 30)"/><use href="#sg" transform="rotate(180 30 30)"/><use href="#sg" transform="rotate(225 30 30)"/><use href="#sg" transform="rotate(270 30 30)"/><use href="#sg" transform="rotate(315 30 30)"/></g></symbol>
+
+<symbol id="i-zazvor" viewBox="0 0 120 120"><path d="M16 78C9 64 20 51 34 53 33 38 50 31 60 41 62 25 81 18 91 30c8 10 2 21-6 26 13-4 26 5 23 18-3 12-16 14-24 8-3 14-20 19-30 9-7 9-20 9-26 0-6 0-10-6-12-13z" fill="#e3ab6a"/><path d="M16 78c2 7 6 13 12 13 6 9 19 9 26 0 10 10 27 5 30-9 8 6 21 4 24-8 1-4 0-8-2-11 0 8-11 12-20 5-4 13-22 16-31 6-8 8-20 7-26-1-6 1-11 0-13 5z" fill="#c4824a"/><g fill="none" stroke="#a9683a" stroke-width="2.200" stroke-linecap="round"><path d="M34 53c5 5 6 12 3 19M60 41c5 6 6 13 3 20M85 56c-6 0-10 3-12 8M47 57c3 5 3 11 1 16M70 28c7 2 12 7 14 13"/></g><ellipse cx="98" cy="73" rx="10" ry="12" fill="#ffe8a8"/><ellipse cx="98" cy="73" rx="6" ry="7.500" fill="none" stroke="#e8c265" stroke-width="2"/><path d="M26 62c4-4 9-4 13-2M66 36c3-6 9-8 14-6" stroke="#fbd9a4" stroke-width="4" stroke-linecap="round" fill="none"/></symbol>
+
+<symbol id="i-kurkuma" viewBox="0 0 120 120"><g transform="rotate(-24 60 60)"><path d="M14 44c0-10 8-15 18-14l48 3c12 1 18 8 17 17s-9 14-19 13l-46-3c-11-1-18-7-18-16z" fill="#d08a34"/><path d="M14 44c0 9 7 15 18 16l46 3c10 1 18-4 19-13 0 0-6 6-17 5l-46-3c-11-1-17-3-20-8z" fill="#a8641f"/><ellipse cx="89" cy="48" rx="9" ry="13" fill="#ff9d1c"/><ellipse cx="89" cy="48" rx="5" ry="8" fill="#ffc04a"/><g stroke="#8f5217" stroke-width="2" fill="none"><path d="M32 30c4 9 4 20 0 30M48 31c4 9 4 20 0 30M64 32c4 9 4 20 0 30"/></g></g><g transform="rotate(14 60 84)"><path d="M26 82c0-9 7-13 16-13h34c10 0 16 5 16 13s-6 13-16 13H42c-9 0-16-5-16-13z" fill="#dc983f"/><path d="M26 82c0 8 7 13 16 13h34c10 0 16-5 16-13-3 5-8 6-16 6H42c-8 0-13-2-16-6z" fill="#b06c22"/><ellipse cx="34" cy="82" rx="8" ry="11" fill="#ff9d1c"/><ellipse cx="34" cy="82" rx="4" ry="6.500" fill="#ffc04a"/><g stroke="#8f5217" stroke-width="2" fill="none"><path d="M52 69c4 8 4 18 0 26M66 69c4 8 4 18 0 26M80 70c3 8 3 17 0 24"/></g></g></symbol>
+
+<symbol id="i-citron" viewBox="0 0 120 120"><g transform="rotate(-20 50 56)"><path d="M6 56c2-5 7-6 11-9 7-15 21-22 36-22s28 8 34 21c4 2 8 5 9 9-1 5-5 7-9 9-6 14-19 22-34 22S24 79 17 65c-4-2-9-4-11-9z" fill="#ffd92e"/><path d="M6 56c2 5 7 7 11 9 7 14 21 21 36 21s28-8 34-22c4-2 8-4 9-9-3 2-7 2-11 2-7 11-19 17-33 17S24 68 18 59c-4 0-9 0-12-3z" fill="#f0ae12"/><path d="M27 44c6-8 15-11 24-10" stroke="#fff3a6" stroke-width="6" stroke-linecap="round" fill="none"/></g><use href="#slice" x="60" y="58" width="52" height="52" style="--r:#ffd12a;--f:#ffe867"/></symbol>
+
+<symbol id="i-pomeranc" viewBox="0 0 120 120"><path d="M50 22C58 8 76 6 86 12 80 24 64 28 50 22z" fill="#2f9e58"/><circle cx="48" cy="60" r="38" fill="#ff9a2b"/><path d="M86 60a38 38 0 0 1-73 14c12 12 30 14 46 8 14-5 24-13 27-22z" fill="#ec6d12"/><path d="M24 48c4-9 11-14 19-15" stroke="#ffd08a" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M48 24l3-7" stroke="#7a4a1c" stroke-width="4" stroke-linecap="round"/><use href="#slice" x="60" y="58" width="54" height="54" style="--r:#ff8a1f;--f:#ffb04a"/></symbol>
+
+<symbol id="i-rakytnik" viewBox="0 0 120 120"><path d="M12 104C36 82 60 60 106 16" stroke="#7d5230" stroke-width="5" stroke-linecap="round" fill="none"/><g fill="#3f9f6a"><path d="M34 84C16 82 8 72 6 60c14 2 24 10 28 24z"/><path d="M60 60C48 48 46 34 50 22c11 9 15 22 10 38z"/><path d="M84 38C78 26 80 14 86 6c8 9 8 21-2 32z"/><path d="M52 70c14 0 26 6 32 18-14 3-26-4-32-18z"/><path d="M82 42c12-4 24-1 32 7-11 6-24 4-32-7z"/></g><g fill="#ff8a1c"><circle cx="38" cy="72" r="10"/><circle cx="54" cy="80" r="10.500"/><circle cx="48" cy="58" r="10"/><circle cx="64" cy="66" r="11"/><circle cx="66" cy="46" r="10"/><circle cx="80" cy="54" r="10"/><circle cx="82" cy="34" r="9"/><circle cx="34" cy="90" r="9"/></g><g fill="#ffd18a"><circle cx="35" cy="69" r="3"/><circle cx="51" cy="76" r="3"/><circle cx="45" cy="55" r="3"/><circle cx="60" cy="62" r="3.500"/><circle cx="63" cy="43" r="3"/><circle cx="77" cy="51" r="3"/><circle cx="79" cy="31" r="2.600"/><circle cx="31" cy="87" r="2.600"/></g></symbol>
+
+<symbol id="i-repa" viewBox="0 0 120 120"><g stroke-linecap="round" fill="none" stroke="#d61e6a" stroke-width="5"><path d="M58 48C52 34 42 24 32 18M61 46V14M64 48c6-14 16-22 26-26"/></g><path d="M36 28C22 26 14 16 16 4c14 0 24 10 20 24zM61 26C50 18 50 6 60 0c11 6 12 18 1 26zM86 28c-4-14 6-26 20-26 2 14-6 24-20 26z" fill="#3aa564"/><path d="M61 44c22 0 34 13 32 30-2 16-16 25-26 28-2 8-3 13-7 18-3-5-5-10-7-18-11-3-24-12-26-28-2-17 12-30 34-30z" fill="#b3165c"/><path d="M93 74c-2 16-16 25-26 28-2 8-3 13-7 18-3-5-5-10-7-18-8-2-17-8-22-17 14 8 44 8 62-11z" fill="#7d0b45"/><path d="M38 66c3-7 9-11 16-12" stroke="#f06aa5" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M48 84c8 3 18 3 27 0" stroke="#7d0b45" stroke-width="2.500" fill="none" stroke-linecap="round"/></symbol>
+
+<symbol id="i-jablko" viewBox="0 0 120 120"><path d="M62 30c4-14 16-20 30-18-2 14-14 22-30 18z" fill="#3aa564"/><path d="M60 36c-2-8-4-14-9-19" stroke="#6d4322" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M60 38c10-9 30-9 38 6 9 18-2 48-19 61-7 5-13 2-19 2s-12 3-19-2C24 92 13 62 22 44c8-15 28-15 38-6z" fill="#ff5a5f"/><path d="M98 44c9 18-2 48-19 61-7 5-13 2-19 2s-12 3-19-2c-5-4-9-9-13-15 26 12 62-4 70-46z" fill="#d22f4f"/><path d="M32 56c1-7 5-11 11-12" stroke="#ffb3a6" stroke-width="7" stroke-linecap="round" fill="none"/></symbol>
+
+<symbol id="i-med" viewBox="0 0 120 120"><path d="M24 40h58c6 4 10 10 10 18v36c0 9-6 14-14 14H28c-8 0-14-5-14-14V58c0-8 4-14 10-18z" fill="#ffb21f"/><path d="M92 58v36c0 9-6 14-14 14H28c-6 0-11-3-13-8 26 6 62 0 66-60h1c6 4 10 10 10 18z" fill="#e08a08"/><rect x="20" y="22" width="66" height="19" rx="5" fill="#ff6fa8"/><path d="M20 33h66v3a5 5 0 0 1-5 5H25a5 5 0 0 1-5-5z" fill="#d9457f"/><path d="M53 56l17 10v19L53 95 36 85V66z" fill="#fff4d8"/><path d="M53 65l9 5v11l-9 5-9-5V70z" fill="#ffb21f"/><path d="M23 56v26" stroke="#ffe08a" stroke-width="5" stroke-linecap="round"/><path d="M112 14 94 40" stroke="#a8693a" stroke-width="5" stroke-linecap="round"/><g transform="rotate(35 88 50)"><rect x="79" y="38" width="18" height="24" rx="8" fill="#c98548"/><path d="M79 45h18M79 51h18M80 57h16" stroke="#8f5a2c" stroke-width="2.500"/></g></symbol>
+
+<symbol id="i-matcha" viewBox="0 0 120 120"><path d="M96 8 74 52" stroke="#d9b06c" stroke-width="13" stroke-linecap="round"/><path d="M78 40 66 60M84 44 76 64M73 38 58 56" stroke="#b98a43" stroke-width="3" stroke-linecap="round"/><path d="M10 58h100c0 26-14 46-32 50H42C24 104 10 84 10 58z" fill="#7a3fc0"/><path d="M110 58c0 26-14 46-32 50H42c-6-1-12-5-17-10 36 8 66-6 74-40z" fill="#552590"/><ellipse cx="60" cy="58" rx="50" ry="13" fill="#9a62dc"/><ellipse cx="60" cy="59" rx="43" ry="9.500" fill="#79bf3f"/><path d="M26 59c10-7 28-8 44-5-10 1-22 4-30 9-6 0-11-2-14-4z" fill="#a9de6c"/><path d="M22 74c3 9 8 15 14 19" stroke="#b58aec" stroke-width="5" stroke-linecap="round" fill="none"/></symbol>
+
+<symbol id="i-pepr" viewBox="0 0 120 120"><path d="M46 22c0-8 6-12 14-12s14 4 14 12c0 5-3 8-6 10h-16c-3-2-6-5-6-10z" fill="#c67a45"/><path d="M50 34h20l6 22c3 14 6 30 6 44H38c0-14 3-30 6-44z" fill="#a85a2e"/><path d="M70 34l6 22c3 14 6 30 6 44H64c4-22 4-44 0-66z" fill="#7d3f1d"/><path d="M42 62h37M39 80h42" stroke="#5f2d12" stroke-width="3"/><path d="M52 42c-3 9-5 18-6 28" stroke="#dc9a68" stroke-width="4" stroke-linecap="round" fill="none"/><g fill="#2c2130"><circle cx="22" cy="98" r="8"/><circle cx="98" cy="96" r="8"/><circle cx="104" cy="78" r="6"/><circle cx="16" cy="80" r="5.500"/></g><g fill="#7a6a80"><circle cx="19.500" cy="95" r="2.400"/><circle cx="95.500" cy="93" r="2.400"/><circle cx="102" cy="76" r="1.800"/></g></symbol>
+
+<symbol id="i-voda" viewBox="0 0 120 120"><path d="M28 18h64l-8 84a8 8 0 0 1-8 7H44a8 8 0 0 1-8-7z" fill="#e9fbff"/><path d="M31 46c10-6 18 5 29 0s19-5 29 0l-5 55a8 8 0 0 1-8 7H44a8 8 0 0 1-8-7z" fill="#59c8f2"/><path d="M89 46l-5 55a8 8 0 0 1-8 7H58c12-14 17-38 18-64 5-1 9 0 13 2z" fill="#2f9fd8"/><path d="M42 60l3 34" stroke="#d4f4ff" stroke-width="5" stroke-linecap="round"/></symbol>
+
+<!-- náčiní -->
+<symbol id="t-struhadlo" viewBox="0 0 120 120"><path d="M46 12h28a10 10 0 0 1 10 10v12H36V22a10 10 0 0 1 10-10z" fill="#ff6fa8"/><path d="M52 20h16v6H52z" fill="#b8336d"/><path d="M34 34h52l6 74H28z" fill="#dfe6f2"/><path d="M74 34h12l6 74H76z" fill="#aab6cc"/><g fill="#6c7895"><circle cx="46" cy="50" r="3"/><circle cx="59" cy="50" r="3"/><circle cx="72" cy="50" r="3"/><circle cx="52" cy="64" r="3"/><circle cx="66" cy="64" r="3"/><circle cx="45" cy="78" r="3"/><circle cx="59" cy="78" r="3"/><circle cx="73" cy="78" r="3"/><circle cx="51" cy="92" r="3"/><circle cx="67" cy="92" r="3"/></g></symbol>
+<symbol id="t-sitko" viewBox="0 0 120 120"><path d="M78 46 114 28" stroke="#ff8468" stroke-width="11" stroke-linecap="round"/><path d="M8 50h76c0 26-16 44-38 44S8 76 8 50z" fill="#dfe6f2"/><path d="M84 50c0 26-16 44-38 44-6 0-12-1-17-4 26 0 42-16 44-40z" fill="#aab6cc"/><g stroke="#7f8ba6" stroke-width="1.800" fill="none"><path d="M18 52c2 16 8 30 18 40M32 52c1 16 4 30 12 42M46 52v42M60 52c-1 16-4 30-12 42M74 52c-2 16-8 30-18 40M12 64h68M18 76h56M28 86h36"/></g><rect x="4" y="44" width="84" height="9" rx="4.500" fill="#6c7895"/><path d="M46 98v5M46 109v2" stroke="#ff8468" stroke-width="6" stroke-linecap="round"/></symbol>
+<symbol id="t-lis" viewBox="0 0 120 120"><path d="M12 74h96c-2 18-14 30-30 30H42c-16 0-28-12-30-30z" fill="#35d3cb"/><path d="M108 74c-2 18-14 30-30 30H42c-6 0-12-2-17-5 40 2 62-6 66-25z" fill="#1c9e9b"/><ellipse cx="60" cy="74" rx="48" ry="11" fill="#7be9e3"/><path d="M60 22c12 8 24 28 26 50-14 7-38 7-52 0 2-22 14-42 26-50z" fill="#fff6ee"/><path d="M60 22c12 8 24 28 26 50-6 3-12 4-18 5 2-20 0-40-8-55z" fill="#e2cfd8"/><path d="M60 26v50M49 36c-5 11-7 24-7 38M71 36c5 11 7 24 7 38" stroke="#c7a9bb" stroke-width="3" fill="none"/></symbol>
+<symbol id="t-vaha" viewBox="0 0 120 120"><path d="M22 46h76l10 52a8 8 0 0 1-8 10H20a8 8 0 0 1-8-10z" fill="#7a3fc0"/><path d="M98 46l10 52a8 8 0 0 1-8 10H78c10-18 14-40 12-62z" fill="#552590"/><rect x="36" y="70" width="48" height="22" rx="5" fill="#c9f7e4"/><path d="M46 76v10M54 76h6v5h-6v5h6M68 76h6v10h-6z" stroke="#1f5a4c" stroke-width="2.600" fill="none"/><rect x="10" y="34" width="100" height="13" rx="6.500" fill="#ffc27a"/><path d="M10 41h100a6.500 6.500 0 0 1-6 6H16a6.500 6.500 0 0 1-6-6z" fill="#e2924a"/></symbol>
+
+<!-- lahvičky -->
+<symbol id="b-patent" viewBox="0 0 120 170"><path d="M44 18c0-8 32-8 32 0v14H44z" fill="#fff6ee"/><rect x="40" y="30" width="40" height="8" rx="4" fill="#ff6fa8"/><path d="M36 48c-8-18 0-34 24-34s32 16 24 34" fill="none" stroke="#6c7895" stroke-width="4"/><path d="M42 38h36v16c14 5 22 14 22 28v68c0 9-6 14-14 14H34c-8 0-14-5-14-14V82c0-14 8-23 22-28z" fill="#e8fbfb"/><path d="M26 82c0-10 10-16 34-16s34 6 34 16v66c0 7-4 10-10 10H36c-6 0-10-3-10-10z" fill="#ff9a2b"/><path d="M94 82v66c0 7-4 10-10 10H62c14-20 18-58 14-90 12 2 18 7 18 14z" fill="#ea6a1e"/><path d="M34 88v46" stroke="#ffd9a0" stroke-width="6" stroke-linecap="round"/><text x="62" y="132" text-anchor="middle" font-family="Kanit,sans-serif" font-weight="900" font-style="italic" font-size="44" fill="#fff6ee">X</text></symbol>
+<symbol id="b-hranata" viewBox="0 0 120 170"><rect x="42" y="8" width="36" height="24" rx="4" fill="#ffc27a"/><path d="M66 8h8a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4h-8z" fill="#e2924a"/><path d="M46 32h28v18l22 12v92c0 6-4 10-10 10H34c-6 0-10-4-10-10V62l22-12z" fill="#e8fbfb"/><path d="M30 74h60v78c0 4-3 6-6 6H36c-3 0-6-2-6-6z" fill="#e0246f"/><path d="M70 74h20v78c0 4-3 6-6 6H70z" fill="#a51253"/><path d="M38 84v56" stroke="#ff9cc4" stroke-width="6" stroke-linecap="round"/><text x="60" y="132" text-anchor="middle" font-family="Kanit,sans-serif" font-weight="900" font-style="italic" font-size="44" fill="#fff6ee">X</text></symbol>
+<symbol id="b-velka" viewBox="0 0 120 170"><rect x="46" y="4" width="28" height="20" rx="4" fill="#5b2a9d"/><path d="M48 24h24v34c14 8 20 18 20 32v66c0 6-4 10-10 10H38c-6 0-10-4-10-10V90c0-14 6-24 20-32z" fill="#e8fbfb"/><path d="M34 92c2-10 10-14 26-14s24 4 26 14v62c0 4-2 6-6 6H40c-4 0-6-2-6-6z" fill="#7fc242"/><path d="M86 92v62c0 4-2 6-6 6H64c10-20 12-54 8-81 8 1 13 5 14 13z" fill="#559329"/><path d="M42 98v46" stroke="#cdf09f" stroke-width="6" stroke-linecap="round"/><text x="61" y="138" text-anchor="middle" font-family="Kanit,sans-serif" font-weight="900" font-style="italic" font-size="40" fill="#fff6ee">X</text></symbol>
+<symbol id="b-led" viewBox="0 0 120 170"><path d="M14 86 60 62l48 24-46 26z" fill="#a673e6"/><path d="M14 86v24l48 28v-26z" fill="#7a3fc0"/><path d="M108 86v24l-46 28v-26z" fill="#552590"/><g><path d="M28 86l14-7 14 7-14 8z" fill="#ffb04a"/><path d="M46 77l14-7 14 7-14 8z" fill="#ff6fa8"/><path d="M46 96l14-8 14 8-14 8z" fill="#7fc242"/><path d="M65 87l14-8 14 8-14 7z" fill="#ffb04a"/></g><g transform="translate(0 -6)"><path d="M46 30l16-8 16 8-16 9z" fill="#ffd9a0"/><path d="M46 30v17l16 9V39z" fill="#ff9a2b"/><path d="M78 30v17l-16 9V39z" fill="#ea6a1e"/></g></symbol>
+
+<symbol id="shot" viewBox="0 0 110 200"><rect x="30" y="4" width="50" height="30" rx="6" fill="var(--c)"/><path d="M62 4h12a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H62z" fill="#0002"/><path d="M36 9v20M44 9v20M52 9v20" stroke="#fff5" stroke-width="2.500"/><path d="M36 34h38v14c18 5 28 15 28 32v96c0 12-8 20-20 20H28c-12 0-20-8-20-20V80c0-17 10-27 28-32z" fill="#fff" fill-opacity=".62"/><path d="M15 88c0-14 10-22 40-22s40 8 40 22v84c0 10-6 17-16 17H31c-10 0-16-7-16-17z" fill="var(--a)"/><path d="M95 88v84c0 10-6 17-16 17H58c20-26 26-78 18-120 13 3 19 9 19 19z" fill="var(--b)"/><ellipse cx="55" cy="75" rx="34" ry="8" fill="#fff" fill-opacity=".34"/><rect x="15" y="100" width="80" height="58" fill="#fff6ee"/><path d="M73 100h22v58H69c3-18 5-38 4-58z" fill="#f0d8d2"/><text x="54" y="149" text-anchor="middle" font-family="Kanit,sans-serif" font-weight="900" font-style="italic" font-size="58" fill="#2b0f4a">X</text><path d="M23 92v90" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/></symbol>
+
+<symbol id="palma" viewBox="0 0 300 560"><path d="M140 150c-14 110-24 250-62 410h52c18-150 26-290 28-408z" fill="#3a1259"/><path d="M158 152c-2 118-10 258-28 408h-18c20-150 30-300 34-408z" fill="#250a3d"/><g fill="#3a1259"><path d="M150 152C190 70 262 74 296 150c-22-20-38-24-52-22l4 16-22-14-4 18-18-14-8 16-14-10z"/><path d="M150 152C120 66 44 62 6 132c22-16 40-18 52-14l-4 16 22-12 4 18 18-12 8 16 14-8z"/><path d="M150 154c56-22 108 24 114 116-14-32-28-46-42-50l-2 18-14-26-12 14-8-22-16 8z"/><path d="M150 154C96 134 42 176 32 262c16-30 30-42 44-44l2 18 14-26 12 14 8-22 16 6z"/></g><g fill="#250a3d"><path d="M150 152c-8-66 26-118 84-128-24 18-34 34-36 46l14 0-22 16 10 8-24 12 4 12z"/><path d="M150 152C160 86 130 32 74 16c22 20 30 36 32 48l-14-2 20 18-10 6 22 14-6 12z"/><circle cx="142" cy="160" r="11"/><circle cx="160" cy="162" r="11"/></g></symbol>
+</defs></svg>
+
+<style>
+.hero{position:relative;overflow:hidden;height:clamp(600px,90svh,780px);background:#5a2a9e}
+.hero>svg{position:absolute}
+.sky{inset:0;width:100%;height:100%}
+.palm{bottom:-4%;height:82%;width:auto}
+.p1{left:-86px}.p2{right:-96px;height:70%;transform:scaleX(-1)}.p3,.p4{display:none}
+.bar{position:absolute;left:0;right:0;bottom:0;height:74px;background:linear-gradient(#ffd9a0 0 16px,#ff8a7a 16px 100%)}
+.trio{bottom:46px;left:50%;transform:translateX(-50%);width:min(88vw,400px);height:auto}
+.ttl{position:relative;padding:34px max(5vw,20px) 0;color:#fff;display:grid;gap:14px;justify-items:start;max-width:1260px;margin:0 auto}
+.ttl h1{font-weight:900;font-style:italic;font-size:clamp(76px,22vw,168px);line-height:.88;letter-spacing:-.03em;color:var(--paper);text-shadow:0 .055em 0 var(--plum);margin-left:-.03em}
+.ttl p{font-size:19px;line-height:1.35;font-weight:600;max-width:25ch;text-wrap:balance;text-shadow:0 1.5px 0 var(--plum),0 0 12px #3a1259aa}
+@media(min-width:760px){.trio{left:auto;right:7vw;transform:none;width:min(46vw,560px)}.ttl{padding-top:6vh}.ttl p{font-size:23px}.p1{left:-7%;height:58%}.p2{right:-3%}.p3{display:block;left:33%;height:46%;bottom:6%}}
+</style>
+<header class="hero">
+<svg class="sky" viewBox="0 0 800 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b2392"/><stop offset=".34" stop-color="#c13c9a"/><stop offset=".62" stop-color="#ff6b8f"/><stop offset=".84" stop-color="#ff9d6b"/><stop offset="1" stop-color="#ffd08a"/></linearGradient>
+<linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9c7c"/><stop offset=".4" stop-color="#d9508f"/><stop offset="1" stop-color="#5b2a9d"/></linearGradient></defs>
+<rect width="800" height="520" fill="url(#g1)"/>
+<circle cx="400" cy="420" r="118" fill="#ffe29a"/><circle cx="400" cy="420" r="92" fill="#fff0c2"/>
+<g fill="#ff9fb4" opacity=".75"><path d="M150 330c20-16 46-12 58 0 18-12 44-6 52 10h60c10 0 12 12 0 12H140c-14 0-12-18 10-22z"/><path d="M520 290c16-14 38-12 48-2 16-10 40-4 46 10h50c10 0 10 12 0 12H512c-12 0-10-16 8-20z"/><path d="M330 250c14-10 30-8 38 0 14-8 32-2 36 8h36c8 0 8 9 0 9H324c-10 0-8-13 6-17z"/></g>
+<g fill="#b63a93"><path d="M0 500v-60h34v-34h40v-22h14v22h30v40h36v-26h34v80z"/><path d="M200 500v-40h20v-22h30v-14h12v14h26v34h30v28zM486 500v-34h26v-30h22v-20h10v20h26v30h24v-20h32v54z"/><path d="M626 500v-76h26v-26h16v-22h12v22h18v26h28v28h30v-16h44v64z"/></g>
+<g fill="#ffd08a"><path d="M44 418h6v8h-6zM60 418h6v8h-6zM44 436h6v8h-6zM76 436h6v8h-6zM92 418h6v8h-6zM130 460h6v8h-6zM168 436h6v8h-6zM228 450h5v7h-5zM244 450h5v7h-5zM268 464h5v7h-5zM520 448h5v7h-5zM540 448h5v7h-5zM556 462h5v7h-5zM606 460h5v7h-5zM640 440h6v8h-6zM660 440h6v8h-6zM680 418h6v8h-6zM640 460h6v8h-6zM700 440h6v8h-6zM776 460h6v8h-6z"/></g>
+<rect y="498" width="800" height="202" fill="url(#g2)"/>
+<g fill="#ffe29a"><path d="M300 504h200v5H300zM326 517h150v5H326zM290 530h96v5h-96zM410 531h90v5h-90zM346 545h110v6H346zM310 561h70v6h-70zM400 563h84v6h-84zM350 580h96v7h-96z"/></g>
+<g fill="#ff9fb4" opacity=".7"><path d="M90 520h90v4H90zM600 516h110v4H600zM40 548h120v5H40zM560 552h84v5h-84zM670 580h100v5H670zM150 584h90v5h-90z"/></g>
+</svg>
+<svg class="palm p3" viewBox="0 0 300 560" aria-hidden="true"><use href="#palma"/></svg>
+<svg class="palm p1" viewBox="0 0 300 560" aria-hidden="true"><use href="#palma"/></svg>
+<svg class="palm p2" viewBox="0 0 300 560" aria-hidden="true"><use href="#palma"/></svg>
+<div class="bar"></div>
+<svg class="trio" viewBox="0 0 440 262" role="img" aria-label="Tři skleněné lahvičky se shoty: zelený s matchou, červenooranžový s řepou a zlatý s rakytníkem, vedle nich citron, pomeranč a zázvor">
+<g fill="#2b0f4a" opacity=".28"><ellipse cx="120" cy="250" rx="70" ry="8"/><ellipse cx="224" cy="254" rx="84" ry="9"/><ellipse cx="330" cy="250" rx="70" ry="8"/></g>
+<use href="#shot" x="66" y="58" width="106" height="193" style="--a:#8ccb45;--b:#5a9a2b;--c:#ff6fa8"/>
+<use href="#shot" x="270" y="58" width="106" height="193" style="--a:#ffb52e;--b:#ec8312;--c:#5b2a9d"/>
+<use href="#shot" x="154" y="8" width="134" height="244" style="--a:#f5336f;--b:#b3165c;--c:#35d3cb"/>
+<use href="#i-zazvor" x="0" y="178" width="84" height="84"/><use href="#i-citron" x="352" y="178" width="82" height="82"/>
+</svg>
+<div class="ttl"><h1>X-Shots</h1><p>Rychlé, zdravé a jednoduše připravitelné ATP drinky z domácí kuchyně</p><a class="btn" href="#davka">Spočítat moji dávku</a></div>
+</header>
+
+<style>
+.intro{background:var(--peach)}
+.intro .in{gap:28px}
+.why{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.why div{display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:start}
+.why svg{width:72px;height:72px}
+.why h3{margin-bottom:4px}
+</style>
+<section class="band intro"><div class="in">
+<h2>K čemu X-Shots jsou</h2>
+<p class="lead">Malý shot z čerstvých surovin jednou denně. Zvládneš ho za čtvrt hodiny bez odšťavňovače a aplikace ti spočítá množství podle tvé váhy, pohybu a zdraví.</p>
+<p>ATP je palivo buněk. Tělo si ho vyrábí samo z jídla a kyslíku, takže ho žádný nápoj nedodá hotové. Shot ale přidá látky, které k tomu pomáhají:</p>
+<div class="why">
+<div><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#i-rakytnik"/></svg><section><h3>Vitamin C</h3><p>Podle tvrzení schválených v EU přispívá k normální funkci imunity, k energetickému metabolismu a ke snížení únavy.</p></section></div>
+<div><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#i-pomeranc"/></svg><section><h3>Ovocný cukr</h3><p>Rychlé palivo na ráno nebo před sportem. Je ho tu málo, jen pár gramů.</p></section></div>
+<div><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#i-matcha"/></svg><section><h3>Kofein z matchi</h3><p>Jen v zeleném shotu. Energii nevyrobí, ale probudí tě.</p></section></div>
+</div>
+<p><b>Co nečekat:</b> shot není lék, nevyléčí nachlazení a nenahradí spánek ani pestré jídlo.</p>
+</div></section>
+
+<style>
+.davka{color:#fff}
+.recs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.recs button{display:grid;justify-items:center;align-content:start;gap:6px;padding:14px 8px 12px;background:#421c6e;color:#fff;border-radius:18px;text-align:center;line-height:1.25}
+.recs svg{height:92px;width:52px}
+.recs b{font:700 18px/1.1 Kanit,sans-serif}
+.recs span{font-size:14px;color:#e6d3ff}
+.recs [aria-pressed=true]{background:var(--aqua);color:var(--plum)}
+.recs [aria-pressed=true] span{color:var(--plum)}
+.two{display:grid;gap:22px;align-items:start}
+.form{display:grid;gap:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button,.chips label{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:12px;background:#421c6e;color:#fff;font-weight:600;cursor:pointer;line-height:1.25}
+.chips button[aria-pressed=true],.chips label:has(:checked){background:var(--pink);color:var(--plum)}
+.chips label:focus-within{outline:3px solid #fff;outline-offset:2px}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips .plus{background:none;box-shadow:inset 0 0 0 2px #8d62c4}
+.f{display:grid;gap:8px;border:0;margin:0;padding:0}
+.f>label,.f legend,.lab{font-weight:700;padding:0}
+.f legend{margin-bottom:8px}
+.hint{font-size:14px;color:#d9c3f5}
+.f input[type=text],.f input[type=number]{width:100%;min-height:48px;border:2px solid #8d62c4;border-radius:12px;background:#1f0938;color:#fff;padding:8px 14px;font-size:17px}
+.kg{display:grid;grid-template-columns:48px 1fr 48px;gap:12px;align-items:center}
+.kg button{background:#421c6e;color:#fff;font-size:26px;font-weight:700;line-height:1}
+.kg output{font:italic 800 54px/1 Kanit,sans-serif;text-align:center}
+.kg small{font-size:24px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--aqua),var(--peach),var(--pink))}
+input[type=range]::-moz-range-track{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--aqua),var(--peach),var(--pink))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-10px;border-radius:50%;background:#fff;border:7px solid var(--plum);box-shadow:0 0 0 3px #fff}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:7px solid var(--plum);box-shadow:0 0 0 3px #fff}
+.duo{display:grid;grid-template-columns:120px 1fr;gap:14px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;background:#1f0938;border-radius:14px;padding:4px}
+.seg button{background:none;color:#fff;font-weight:600;padding:6px 4px;border-radius:10px;line-height:1.2}
+.seg [aria-pressed=true]{background:var(--pink);color:var(--plum)}
+.res{background:linear-gradient(165deg,#ffcf87,#ff9378 48%,#ff6fa8);color:var(--plum);border-radius:26px;padding:22px 20px;display:grid;gap:18px}
+.dose{display:grid;grid-template-columns:104px 1fr;gap:18px;align-items:center}
+.dose svg{width:104px;height:auto}
+.big{font-weight:900;font-style:italic;font-size:clamp(56px,16vw,84px);line-height:.9}
+.big small{font-size:.42em}
+.mix{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:3px;font-size:15px}
+.mix li{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;line-height:1.3}
+.mix i{width:14px;height:14px;border-radius:4px;box-shadow:0 0 0 1.500px var(--plum)}
+.mix b{white-space:nowrap}
+.bars{display:grid;gap:12px}
+.bars div{display:grid;grid-template-columns:1fr auto;column-gap:10px;font-size:15px;line-height:1.35}
+.bars u{grid-column:1/-1;height:12px;border-radius:6px;background:#fff6eeb0;overflow:hidden;margin-top:4px;text-decoration:none}
+.bars u i{display:block;height:100%;background:var(--plum);border-radius:6px}
+.bars .good i{background:#0f8f8b}
+.note{background:var(--paper);border-radius:14px;padding:12px 16px;margin:0;display:grid;gap:8px;list-style:none;font-size:15px}
+.stop{background:var(--paper);color:var(--plum);border-radius:20px;padding:22px;display:grid;gap:10px}
+details{border-radius:14px;background:#421c6e;padding:0 16px}
+summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+summary::after{content:"+";margin-left:auto;font-size:24px}
+details[open] summary::after{content:"–"}
+details p{padding-bottom:14px;font-size:15px}
+@media(min-width:900px){.two{grid-template-columns:1fr 1fr;gap:36px}.res{position:sticky;top:16px;padding:30px}.dose{grid-template-columns:150px 1fr;gap:28px}.dose svg{width:150px}.recs svg{height:130px;width:74px}.mix{font-size:16px}}
+</style>
+<section class="band davka" id="davka"><div class="in">
+<h2>Namíchej si svůj shot</h2>
+<div class="recs" id="recs"></div>
+<div class="two">
+<div class="form">
+<div class="f"><span class="lab">Kdo bude pít</span><div class="chips" id="lide"></div></div>
+<div class="f"><label for="jmeno">Jméno nebo přezdívka</label><input type="text" id="jmeno" maxlength="18" autocomplete="off"></div>
+<div class="f"><label for="vaha">Váha</label>
+<div class="kg"><button id="kgm" aria-label="Ubrat kilo">−</button><output id="kgo" for="vaha"></output><button id="kgp" aria-label="Přidat kilo">+</button></div>
+<input type="range" id="vaha" min="40" max="150" step="1"></div>
+<div class="duo"><div class="f"><label for="vek">Věk</label><input type="number" id="vek" min="1" max="110" inputmode="numeric"></div>
+<div class="f"><span class="lab">Pohlaví</span><div class="seg" id="sex"></div></div></div>
+<div class="f"><span class="lab">Pohyb během týdne</span><div class="seg" id="akt"></div></div>
+<fieldset class="f"><legend>Týká se tě něco z toho?</legend><div class="chips" id="zdravi"></div><span class="hint">Podle toho aplikace vyřadí nevhodné suroviny. Údaje zůstanou jen v tomhle prohlížeči.</span></fieldset>
+<fieldset class="f"><legend>Doladění chuti</legend><div class="chips"><label><input type="checkbox" id="o-med">Osladit medem</label><label><input type="checkbox" id="o-pepr">Špetka pepře</label></div></fieldset>
+</div>
+<div class="f"><div id="res"></div>
+<details><summary>Jak se dávka počítá</summary><p>Objem je 0,7 ml na kilo váhy (0,6 při malém pohybu, 0,8 při sportu), nejméně 40 a nejvíc 100 ml. Čerstvý zázvor 0,07 g na kilo, nejvíc 8 g. Kurkuma 0,03 g na kilo, nejvíc 3 g. Matcha 0,012 g na kilo, nejvíc 1,5 g.</p><p>Oficiální doporučená dávka shotů neexistuje. Je to kuchyňské pravidlo, které drží suroviny hluboko pod limity z odborných zdrojů. Obsah vitaminu C a cukru je odhad z průměrných hodnot.</p></details></div>
+</div></div></section>
+
+<style>
+.nakup{background:var(--pink)}
+.days{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.days .seg{background:#ffffff66;grid-auto-columns:minmax(84px,1fr)}
+.days .seg button{color:var(--plum);min-height:46px;font-weight:700}
+.days .seg [aria-pressed=true]{background:var(--plum);color:#fff}
+.shop{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.item{display:grid;grid-template-columns:112px 1fr;background:var(--paper);border-radius:20px;overflow:hidden}
+.pic{display:grid;place-items:center;padding:8px}
+.pic svg{width:96px;height:96px}
+.item>div:last-child{padding:14px 16px 12px;display:grid;gap:6px;align-content:start}
+.am{font:italic 800 26px/1.1 Kanit,sans-serif}
+.am small{font:600 15px/1.3 Figtree,sans-serif}
+.item p{font-size:15px;line-height:1.45}
+.ck{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:700;cursor:pointer}
+.ck input{appearance:none;width:26px;height:26px;margin:0;border:2.500px solid var(--plum);border-radius:8px;background:#fff;cursor:pointer;flex:none}
+.ck input:checked{background:var(--aqua) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b0f4a' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l5 5 9-11'/%3E%3C/svg%3E") center/80% no-repeat}
+.item.ok{background:#ffd7e6}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;text-align:center;font-weight:600;font-size:14px;line-height:1.25}
+.tools svg{width:min(100%,88px);height:auto;aspect-ratio:1;margin:0 auto 6px}
+@media(max-width:480px){.item{grid-template-columns:96px 1fr}.pic svg{width:82px;height:82px}}
+</style>
+<section class="band nakup" id="nakup"><div class="in">
+<h2>Co nakoupit</h2>
+<div class="days"><b id="dl">Na kolik dní mícháš</b><div class="seg" id="dny" role="group" aria-labelledby="dl"></div><button class="btn dark" id="copy">Zkopírovat seznam</button></div>
+<p id="cmsg" role="status" hidden></p>
+<div class="shop" id="shop"></div>
+<h3>Náčiní</h3>
+<div class="tools"><div><svg><use href="#t-struhadlo"/></svg>Jemné struhadlo</div><div><svg><use href="#t-lis"/></svg>Lis na citrusy</div><div><svg><use href="#t-sitko"/></svg>Husté sítko</div><div><svg><use href="#t-vaha"/></svg>Váha a odměrka</div></div>
+</div></section>
+
+<style>
+.postup{background:var(--violet);color:#fff}
+.prog{height:16px;border-radius:8px;background:#3d1a72;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--peach),var(--pink));border-radius:8px;transition:width .3s}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.steps li{display:grid;grid-template-columns:52px 1fr 76px;gap:6px 14px;align-items:center;background:#6c39b3;border-radius:20px;padding:16px}
+.steps .no{font:italic 900 46px/1 Kanit,sans-serif;color:var(--peach);text-align:center}
+.steps h3{font-size:22px}
+.steps p{margin-top:4px}
+.steps svg{width:76px;height:76px}
+.steps .ck{grid-column:2/-1}
+.steps .ck input{border-color:#fff;background-color:transparent}
+.steps .ck input:checked{background-color:var(--aqua);border-color:var(--aqua)}
+.steps .on{background:#4a2187}
+.tm{margin-top:10px;min-width:150px}
+.win{background:linear-gradient(100deg,#ffcf87,#ff6fa8);color:var(--plum);border-radius:24px;padding:24px;display:grid;gap:14px;justify-items:start}
+.port{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;width:100%}
+.port button{background:var(--paper);border-radius:14px;padding:10px 12px;text-align:left;display:grid;gap:2px;line-height:1.3}
+.port button b{font:700 17px/1.2 Kanit,sans-serif}
+.port button span{font-size:14px}
+.port [aria-pressed=true]{background:var(--plum);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:480px){.steps li{grid-template-columns:40px 1fr 60px;padding:14px 12px;gap:6px 10px}.steps svg{width:60px;height:60px}.steps .no{font-size:38px}}
+@media(min-width:900px){.steps{grid-template-columns:1fr 1fr}}
+</style>
+<section class="band postup" id="postup"><div class="in">
+<h2>Postup krok za krokem</h2>
+<div class="prog"><i id="pg" style="width:0"></i></div>
+<ol class="steps" id="steps"></ol>
+<div id="varka"></div>
+</div></section>
+
+<style>
+.lahve{background:var(--aqua)}
+.jars{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}
+.jar{background:var(--paper);border-radius:20px;padding:16px;display:grid;grid-template-columns:86px 1fr;gap:4px 14px;align-content:start}
+.jar svg{width:86px;height:122px;grid-row:1/span 5}
+.jar p{font-size:15px;line-height:1.45}
+.jar .fit{background:var(--plum);color:#fff;border-radius:8px;padding:4px 10px;font-weight:700;font-size:14px;justify-self:start}
+.jar a{font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+.jar.best{box-shadow:0 0 0 5px var(--plum)}
+.time{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.time div{padding:14px 12px;display:grid;gap:4px;align-content:start;font-size:15px;line-height:1.35;border-radius:6px}
+.time div:first-child{border-radius:20px 6px 6px 20px}.time div:last-child{border-radius:6px 20px 20px 6px}
+.time b{font:italic 800 clamp(20px,4.500vw,30px)/1.05 Kanit,sans-serif}
+.rules{display:grid;gap:10px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin:0;padding:0 0 0 20px}
+@media(max-width:640px){.time{grid-template-columns:1fr 1fr}.time div:nth-child(n){border-radius:16px}}
+</style>
+<section class="band lahve" id="lahve"><div class="in">
+<h2>Do čeho nalít a do kdy vypít</h2>
+<p class="lead">Nejlepší je malá skleněná lahvička s těsným víčkem, jedna na každou porci. Sklo nepropouští kyslík, který vitamin C ničí nejrychleji.</p>
+<div class="jars" id="jars"></div>
+<p style="font-size:14px">Ceny a dostupnost podle e-shopů 21. 12. 2026.</p>
+<h3>V lednici při 4 °C</h3>
+<div class="time">
+<div style="background:#fff6ee"><b>Do 24 hodin</b><span>Nejlepší chuť. Ve skle ubyde 0 až 11 % vitaminu C.</span></div>
+<div style="background:#ffc27a"><b>Do 48 hodin</b><span>Pořád dobrý. Ubyde 1 až 23 %.</span></div>
+<div style="background:#ff6fa8"><b>Do 72 hodin</b><span>Nejzazší termín. Ubyde 3 až 37 %.</span></div>
+<div style="background:#2b0f4a;color:#fff"><b>Po 3 dnech</b><span>Vylij ho, i když vypadá a voní normálně.</span></div>
+</div>
+<ul class="rules">
+<li><b>Mrazák:</b> co nevypiješ do 3 dnů, zmraz hned po namíchání. Spotřebuj do 2 až 3 měsíců a rozmrazuj v lednici přes noc.</li>
+<li><b>Zpracování:</b> suroviny strouhej a mačkej těsně před mícháním. Hotový shot nesmí stát na lince déle než 2 hodiny.</li>
+<li><b>Kupované šťávy:</b> po otevření je drž v lednici a spotřebuj podle etikety.</li>
+<li><b>Plnění:</b> do lednice nalij lahvičku skoro po hrdlo, ať je uvnitř málo vzduchu.</li>
+<li><b>Čistota:</b> lahvičky i víčka umyj a vypláchni horkou vodou, pak nech oschnout.</li>
+<li><b>Vyhoď hned:</b> když shot syčí, bublá, plesniví, divně voní nebo má vyboulené víčko.</li>
+<li><b>Čemu se vyhnout:</b> otevřený džbán, hliník a tenké PET lahve. Sklo do mrazáku nedávej, může prasknout.</li>
+</ul>
+</div></section>
+
+<style>
+.pozor{color:#fff}
+.warn{display:grid;gap:18px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.warn h3{color:var(--peach);margin-bottom:4px}
+.src{font-size:15px;margin:0;padding-left:20px;display:grid;gap:6px}
+.src a{color:var(--aqua)}
+.tab{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#1b0732;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:60px;border-top:3px solid var(--pink)}
+.tab a{display:grid;place-items:center;color:#fff;text-decoration:none;font-weight:700;font-size:14px;line-height:1.15;text-align:center}
+.tab a[aria-current]{background:var(--pink);color:var(--plum)}
+</style>
+<section class="band pozor" id="pozor"><div class="in">
+<h2>Kdy si dát pozor</h2>
+<div class="warn">
+<div><h3>Bez porady s lékařem ne</h3><p>Těhotenství a kojení, léky na ředění krve, nemocná játra, žlučník nebo ledviny a pár dní před operací.</p></div>
+<div><h3>Není pro děti</h3><p>Dávky jsou jen pro dospělé. Med navíc nesmí děti do jednoho roku.</p></div>
+<div><h3>Jednou denně stačí</h3><p>Pij po jídle. Dvojitá dávka nepomůže víc, spíš podráždí žaludek. Pak si vypláchni ústa vodou, kyselina škodí sklovině.</p></div>
+<div><h3>Zelený shot dopoledne</h3><p>Kofein počítej s kávou a čajem dohromady, za den nejvýš 400 mg. Odpoledne a večer kazí spánek.</p></div>
+<div><h3>Doplňky s kurkuminem</h3><p>Nekombinuj je s kurkumou v shotu. Vysoké dávky z kapslí už někomu poškodily játra.</p></div>
+<div><h3>Přestaň a řeš to</h3><p>Při pálení žáhy, vyrážce nebo průjmu shot vysaď. Při otoku obličeje nebo potížích s dechem volej 155.</p></div>
+</div>
+<p>X-Shots je kuchařka, ne lékařská rada. Únavu, která trvá několik týdnů, nech prověřit u lékaře.</p>
+<details><summary>Odkud jsou údaje</summary><ul class="src" style="padding-bottom:16px">
+<li><a href="https://orbit.dtu.dk/en/publications/efsa-nda-panel-efsa-panel-on-dietetic-products-nutrition-and-alle-83/">EFSA: denní potřeba vitaminu C</a> (muži 110 mg, ženy 95 mg)</li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6267416/table/Tab2">Schválená zdravotní tvrzení EU pro vitaminy</a></li>
+<li><a href="https://mobil.bfr.bund.de/cm/349/curcumin-in-food-supplements-acceptable-daily-intake-may-be-exceeded.pdf">BfR a EFSA: kurkumin nejvýš 3 mg na kilo denně</a></li>
+<li><a href="https://efsa.europa.eu/en/efsajournal/pub/4102">EFSA: bezpečné množství kofeinu</a></li>
+<li><a href="https://cot.food.gov.uk/print/pdf/node/14936">COT: zázvor do 4 g sušeného denně jako běžné kuchyňské použití</a></li>
+<li><a href="https://www.aafp.org/pubs/afp/issues/2007/0601/p1689.html">AAFP: účinky zázvoru a léky na ředění krve</a></li>
+<li><a href="https://www.rabenhorst.de/en/our-juices/sea-buckthorn/">Rabenhorst: vitamin C v rakytníkové šťávě</a></li>
+<li><a href="https://www.mdpi.com/2076-3417/13/6/3624">Applied Sciences 2023: úbytek vitaminu C ve skle a plastu</a></li>
+<li><a href="https://agris.fao.org/search/en/records/64736966e17b74d22254e520">Berlinet 2008: sklo chrání vitamin C nejlépe</a></li>
+</ul></details>
+</div></section>
+
+<nav class="tab" aria-label="Části aplikace"><a href="#davka" id="t-d">Dávka</a><a href="#nakup">Nákup</a><a href="#postup">Postup</a><a href="#lahve">Lahve</a><a href="#pozor">Pozor</a></nav>
+
+<script>
+{
+const $=s=>document.querySelector(s),KEY='xshots1';
+const nf=(n,d=0)=>n.toLocaleString('cs-CZ',{maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pl=(n,a,b,c)=>n===1?a:n>1&&n<5?b:c;
+const half=n=>Math.round(n*2)/2,clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+const ico=(id,vb='0 0 120 120')=>`<svg viewBox="${vb}" aria-hidden="true"><use href="#${id}"/></svg>`;
+
+const ING={
+ pomeranc:{n:'Pomeranč',s:'Pomerančová šťáva',c:'#ff9a2b',bg:'#ffd08a',vc:50,cu:8.4,d:'Ovocný základ. Ve 100 ml šťávy je kolem 50 mg vitaminu C a sladí místo cukru.',b:'Vezmi těžké kusy s pevnou slupkou.',q:a=>{const k=Math.ceil(a/75);return k+' '+pl(k,'pomeranč','pomeranče','pomerančů')}},
+ jablko:{n:'Jablečná šťáva',s:'Jablečná šťáva',c:'#f3cf5b',bg:'#ffb7ad',vc:1,cu:10,d:'Jemná sladkost, která zakryje hořkost matchi.',b:'Stačí 100% mošt bez přidaného cukru.',q:()=>'100% mošt'},
+ repa:{n:'Červená řepa',s:'Řepná šťáva',c:'#c21862',bg:'#d8bcff',vc:4,cu:8,d:'Má přirozené dusičnany, které podle studií trochu pomáhají při vytrvalostním sportu. V jednom shotu jich je málo, bere se hlavně pro barvu a chuť.',b:'Kup hotovou 100% šťávu. Moč může zrůžovět, to je v pořádku.',q:()=>'100% šťáva'},
+ rakytnik:{n:'Rakytník',s:'Rakytníková šťáva',c:'#ffb52e',bg:'#a9f0ea',vc:180,cu:1.7,d:'Nejsilnější zdroj vitaminu C v lahvičce, asi 180 mg ve 100 ml.',b:'Hledej 100% šťávu z lisu, ne sirup s cukrem.',q:()=>'100% šťáva'},
+ citron:{n:'Citron',s:'Citronová šťáva',c:'#ffe14a',bg:'#ffc4dc',vc:40,cu:2.5,d:'Svěží kyselost a vitamin C. Zpomaluje hnědnutí ostatních surovin.',b:'Kutálej ho po lince, pustí víc šťávy.',q:a=>{const k=Math.ceil(a/40);return k+' '+pl(k,'citron','citrony','citronů')}},
+ voda:{n:'Voda',s:'Voda',c:'#bfe9fb',bg:'#cdeffc',vc:0,cu:0,d:'Zjemní chuť, kyselost i podíl cukru.',b:'Stačí kohoutková, studená.',q:()=>'pitná'},
+ zazvor:{n:'Čerstvý zázvor',s:'Zázvor',c:'#e3ab6a',bg:'#ffe08a',g:1,vc:5,cu:1.7,d:'Pálí, zahřeje a dá shotu říz. Nejlépe doložený účinek má proti nevolnosti.',b:'Pevný oddenek s hladkou slupkou, který při zlomení křupne.',q:a=>'kousek asi '+nf(Math.max(1,half(a/5)),1)+' cm'},
+ kurkuma:{n:'Čerstvá kurkuma',s:'Kurkuma',c:'#ff8a00',bg:'#ffb48f',g:1,vc:0,cu:0,d:'Zlatá barva a zemitá chuť. Její účinky se zkoumají, schválené zdravotní tvrzení v EU nemá.',b:'Barví ruce i linku, vezmi si rukavice.',q:a=>'nebo '+nf(Math.max(.2,a*.2),1)+' g mleté'},
+ med:{n:'Med',s:'Med',c:'#ffc531',bg:'#c8f3ef',g:1,vc:0,cu:80,d:'Zjemní pálivost. Je to pořád cukr, klidně ho vynech.',b:'Stačí obyčejný květový.',q:a=>{const k=half(a/7)||.5;return 'asi '+nf(k,1)+' '+(k%1?'lžičky':pl(k,'lžička','lžičky','lžiček'))}},
+ matcha:{n:'Matcha',s:'Matcha',c:'#6fae37',bg:'#d6f0b2',g:1,vc:0,cu:0,d:'Mletý zelený čaj. Kofein v ní je jediná složka, po které povzbuzení opravdu ucítíš.',b:'Jasně zelená je čerstvá, nažloutlá stará.',q:a=>'asi '+nf(Math.max(.5,half(a/2)),1)+' lžičky'},
+ pepr:{n:'Černý pepř',s:'Pepř',c:'#4a3a50',bg:'#e5d3f7',g:1,vc:0,cu:0,d:'Piperin zvyšuje vstřebávání kurkuminu, ale taky některých léků.',b:'Čerstvě namletý, opravdu jen špetka.',q:()=>'z mlýnku'}
+};
+const REC={
+ combo:{n:'Západ slunce',t:'Imunita i energie',a:'#f5336f',b:'#b3165c',c:'#ff6fa8',j:{repa:.3,rakytnik:.15,citron:.15},base:'pomeranc',x:['zazvor','kurkuma']},
+ imun:{n:'Zlatý štít',t:'Nejvíc vitaminu C',a:'#ffb52e',b:'#ec8312',c:'#5b2a9d',j:{rakytnik:.25,citron:.2},base:'pomeranc',x:['zazvor','kurkuma']},
+ ener:{n:'Zelený start',t:'Energie s kofeinem',a:'#8ccb45',b:'#5a9a2b',c:'#ff8468',j:{citron:.2},base:'jablko',x:['zazvor','matcha']}
+};
+const ZDR={
+ teh:{l:'Těhotenství nebo kojení'},
+ krev:{l:'Léky na ředění krve',off:['zazvor','kurkuma','pepr'],m:'Vyřadili jsme zázvor, kurkumu a pepř, protože můžou zesílit účinek léků na ředění krve.'},
+ jatra:{l:'Játra nebo žlučník',off:['zazvor','kurkuma','pepr'],m:'Vyřadili jsme zázvor, kurkumu a pepř. Povzbuzují tvorbu žluči a kurkumin může zatížit játra.'},
+ led:{l:'Ledviny nebo kameny',off:['repa','kurkuma','matcha'],m:'Vyřadili jsme řepu, kurkumu a matchu kvůli šťavelanům. Při nemoci ledvin se poraď i kvůli draslíku ve šťávách.'},
+ cuk:{l:'Cukrovka',off:['med'],w:.3,m:'Bez medu a s vodou navíc. Ovocná šťáva přesto cukr má a zázvor může s léky snížit cukr v krvi, takže si ho hlídej.'},
+ leky:{l:'Jiné pravidelné léky',off:['kurkuma','pepr'],m:'Vyřadili jsme kurkumu a pepř. Ukaž složení lékárníkovi, než začneš pít denně.'},
+ zal:{l:'Citlivý žaludek, reflux',w:.2,m:'Míň zázvoru a citronu, víc vody. Pij jen po jídle.'},
+ kof:{l:'Kofein mi nesedí',off:['matcha'],m:'Bez matchi, tedy i bez kofeinu.'}
+};
+const DEF={people:[{id:1,n:'Já',kg:84,vek:35,sex:'m',akt:'b',z:[]}],sel:1,rec:'combo',days:3,med:true,pepr:false,have:[],done:[],batch:null};
+let S,tEnd=0,undo=null;
+
+const me=()=>S.people.find(p=>p.id===S.sel)||S.people[0];
+
+function calc(p){
+ const r=REC[S.rec],z=p.z;
+ if(!p.vek||p.vek<18)return{stop:'Jen pro dospělé',why:p.vek?'X-Shots počítá dávku od 18 let. U dětí a dospívajících se poraď s dětským lékařem.':'Doplň věk, ať můžeme dávku spočítat.'};
+ if(z.includes('teh'))return{stop:'Tady dávku nespočítáme',why:'Pro koncentrované shoty v těhotenství a při kojení není dost dat o bezpečnosti. Prober je nejdřív se svým lékařem nebo porodní asistentkou.'};
+ const off=new Set(z.flatMap(k=>ZDR[k].off||[]));
+ const V=clamp(Math.round(p.kg*{m:.6,b:.7,s:.8}[p.akt]/5)*5,40,100);
+ const zal=z.includes('zal'),it={};
+ const w=Math.max(0,...z.map(k=>ZDR[k].w||0));
+ for(const k of r.x){if(off.has(k))continue;
+  it[k]=k==='zazvor'?half(Math.min(8,p.kg*.07)*(zal?.6:1)):k==='kurkuma'?half(Math.min(3,p.kg*.03)):Math.round(Math.min(1.5,p.kg*.012)*10)/10}
+ if(S.med&&!off.has('med'))it.med=clamp(Math.round(p.kg*.06),3,7);
+ if(S.pepr&&!off.has('pepr')&&it.kurkuma)it.pepr=.03;
+ for(const k in r.j)if(!off.has(k))it[k]=Math.round(V*r.j[k]*(k==='citron'&&zal?.5:1));
+ if(w)it.voda=Math.round(V*w);
+ const ml={};let sum=0;
+ for(const k in it){ml[k]=ING[k].g?it[k]*(k==='med'?.7:k==='zazvor'||k==='kurkuma'?.6:.3):it[k];sum+=ml[k]}
+ it[r.base]=ml[r.base]=Math.max(5,Math.round(V-sum));
+ let vc=0,cu=0;for(const k in it){vc+=it[k]*ING[k].vc/100;cu+=it[k]*ING[k].cu/100}
+ return{V,it,ml,vc,cu,off,notes:z.map(k=>ZDR[k].m).filter(Boolean)};
+}
+const ORD=['pepr','matcha','med','zazvor','kurkuma','citron','voda','rakytnik','repa','pomeranc','jablko'];
+const keys=c=>ORD.filter(k=>c.it[k]);
+const amt=(k,a)=>k==='pepr'?'špetka':ING[k].g?nf(a,1)+' g':nf(a)+' ml';
+
+function bottle(c){
+ const top=92,bot=286,tot=Object.values(c.ml).reduce((a,b)=>a+b,0);let y=bot,o='';
+ for(const k of keys(c).reverse()){const h=c.ml[k]/tot*(bot-top);y-=h;o+=`<path d="M10 ${y+h+4}V${y}q17-5 35 0t35 0 35 0 35 0v${h+4}z" fill="${ING[k].c}"/>`}
+ return `<svg viewBox="0 0 160 300" role="img" aria-label="Lahvička s vrstvami surovin podle množství"><defs><clipPath id="bc"><path d="M24 104c0-16 16-26 56-26s56 10 56 26v158c0 15-9 24-24 24H48c-15 0-24-9-24-24z"/></clipPath></defs><rect x="46" y="4" width="68" height="36" rx="8" fill="#5b2a9d"/><path d="M90 4h16a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H90z" fill="#3b1770"/><path d="M54 40h52v16c26 7 40 22 40 46v162c0 19-12 32-32 32H46c-20 0-32-13-32-32V102c0-24 14-39 40-46z" fill="#fff6ee"/><g clip-path="url(#bc)">${o}<path d="M108 60h40v240H92c14-60 20-160 16-240z" fill="#2b0f4a" opacity=".16"/></g><path d="M36 112v140" stroke="#fff" stroke-opacity=".65" stroke-width="7" stroke-linecap="round"/></svg>`;
+}
+const bar=(l,v,pc,good)=>`<div class="${good?'good':''}"><span>${l}</span><b>${v}</b><u><i style="width:${clamp(pc,2,100)}%"></i></u></div>`;
+
+function seg(el,opts,val,pre){el.innerHTML=opts.map(([v,l])=>`<button id="${pre}-${v}" data-v="${v}" aria-pressed="${String(v)===String(val)}">${l}</button>`).join('')}
+
+function steps(c){
+ const i=c.it,d=S.days,T=k=>amt(k,(i[k]||0)*d),has=k=>!!i[k],out=[];
+ out.push(['cisto','Umyj a připrav','Umyj si ruce, náčiní i lahvičky a vypláchni je horkou vodou. '+['Citrusy',has('zazvor')&&'zázvor',has('kurkuma')&&'kurkumu'].filter(Boolean).join(', ').replace(/, (?=[^,]*$)/,' a ')+' opláchni a okartáčuj pod tekoucí vodou.','b-patent']);
+ if(has('zazvor')||has('kurkuma'))out.push(['strouhej','Nastrouhej koření',`Do misky najemno nastrouhej ${[has('zazvor')&&`<b>${T('zazvor')} zázvoru</b>`,has('kurkuma')&&`<b>${T('kurkuma')} kurkumy</b>`].filter(Boolean).join(' a ')}. Slupku stačí očistit, loupat nemusíš.`,'t-struhadlo']);
+ out.push(['lisuj','Vymačkej citrusy',`Odměř ${[`<b>${T('citron')} citronové šťávy</b>`,has('pomeranc')&&`<b>${T('pomeranc')} pomerančové šťávy</b>`].filter(Boolean).join(' a ')}.`,'t-lis']);
+ if(has('zazvor')||has('kurkuma'))out.push(['louhuj','Zalij a nech 5 minut stát','Citrusovou šťávu nalij na nastrouhané koření a zamíchej. Šťáva z něj vytáhne chuť.','i-zazvor',1]);
+ out.push(['ced','Přeceď','Nalij přes husté sítko a lžící pořádně vytlač zbytek. Dužinu můžeš dát do čaje nebo polévky.','t-sitko']);
+ if(has('matcha'))out.push(['matcha','Rozmíchej matchu',`<b>${T('matcha')} matchi</b> prosej a rozmíchej ve dvou lžících jablečné šťávy, ať nejsou hrudky.`,'i-matcha']);
+ const add=['repa','rakytnik','jablko','voda'].filter(has).map(k=>`<b>${T(k)} ${{repa:'řepné šťávy',rakytnik:'rakytníkové šťávy',jablko:'jablečné šťávy',voda:'vody'}[k]}</b>`);
+ const sl=[has('med')&&`<b>${T('med')} medu</b>`,has('pepr')&&'<b>špetku pepře</b>'].filter(Boolean);
+ if(add.length||sl.length)out.push(['smichej','Smíchej dohromady',(add.length?`Přilij ${add.join(', ')}. `:'')+(sl.length?`Vmíchej ${sl.join(' a ')}, dokud se vše nespojí.`:'Zamíchej.'),has('repa')?'i-repa':has('jablko')?'i-jablko':has('rakytnik')?'i-rakytnik':'i-med']);
+ out.push(['nalij','Nalij do lahviček',`Do každé dej <b>${c.V} ml</b>, celkem ${d} ${pl(d,'porce','porce','porcí')}. ${d>3?'Tři porce nalij do lahviček skoro po hrdlo, zbytek do silikonové formy na led.':'Plň skoro po hrdlo a pevně zavři.'}`,'b-hranata']);
+ out.push(['chlad',d>3?'Do lednice a mrazáku':'Do lednice',d>3?'Tři lahvičky dej do lednice a vypij do 3 dnů. Čtyři porce zmraz a přendej vždy večer předem do lednice.':'Schovej hned při 4 °C a vypij nejlépe do 24 hodin, nejpozději do 3 dnů.','b-led']);
+ out.push(['pij','Protřep a vypij',`Jednou denně jednu porci po jídle${has('matcha')?', nejlépe dopoledne':', třeba po snídani'}. Usazenina na dně je normální.`,'shotx']);
+ return out;
+}
+
+const dt=(ms,h)=>new Date(ms).toLocaleString('cs-CZ',{weekday:'short',day:'numeric',month:'numeric',...(h?{hour:'numeric',minute:'2-digit'}:{})});
+function batchHtml(all){
+ const b=S.batch;
+ if(!b)return (all?`<div class="win"><h3 style="font-size:32px">Mise splněna!</h3><p>Ulož si várku a aplikace ti ukáže, do kdy kterou porci vypít.</p>`:`<div class="win"><h3>Máš namícháno?</h3><p>Ulož si várku a aplikace ti ukáže, do kdy kterou porci vypít.</p>`)+`<div class="row"><button class="btn dark" id="bsave">Uložit várku</button>${undo?'<button class="btn line" id="bundo">Vrátit smazanou</button>':''}</div></div>`;
+ const D=864e5,late=Date.now()>b.at+3*D,left=Array.from({length:Math.min(3,b.days)},(_,i)=>i).some(i=>!b.drunk.includes(i));
+ return `<div class="win"><h3>Várka: ${REC[b.rec].n}, ${b.V} ml, ${esc(b.who)}</h3>
+ <p>Namícháno ${dt(b.at,1)}. Nejlepší do <b>${dt(b.at+D,1)}</b>, v lednici nejpozději do <b>${dt(b.at+3*D,1)}</b>.</p>
+ ${late&&left?'<p><b>Tři dny už uplynuly. Co zbylo v lednici, vylij.</b></p>':''}
+ <p>Když porci vypiješ, ťukni na ni.</p>
+ <div class="port">${Array.from({length:b.days},(_,i)=>`<button id="po-${i}" data-po="${i}" aria-pressed="${b.drunk.includes(i)}"><b>${dt(b.at+(i+(new Date(b.at).getHours()>=15?1:0))*D)}</b><span>${b.drunk.includes(i)?'Vypito':i<3?'Lahvička z lednice':'Porce z mrazáku'}</span></button>`).join('')}</div>
+ <button class="btn line" id="bdel">Smazat várku</button></div>`;
+}
+
+const JARS=[
+ {id:'b-patent',n:'Gefu Gingo 60 ml',ok:V=>V<=60,t:'Přímo na domácí shoty. Sklo, víčko s těsněním, do myčky.',p:'291 Kč za 6 kusů',u:'https://www.sklenenyshop.cz/vychytavky-do-kuchyne/gefu-gingo-lahvicky-na-shoty-60-ml-6-ks/',e:'Sklenenyshop.cz'},
+ {id:'b-hranata',n:'Dorica 100 ml',ok:V=>V>60,t:'Čiré sklo pro větší dávky. Uzávěr PP 31,5 přihoď do košíku zvlášť.',p:'9,90 Kč za kus',u:'https://www.skloobaly.cz/lahev-dorica-cira-100-ml-pp-31-5/',e:'Skloobaly.cz'},
+ {id:'b-velka',n:'Monopol 200 ml',ok:()=>false,t:'Jedna lahev na celou várku. Po každém otevření do ní jde vzduch, tak ji vypij do 2 dnů. Uzávěr PP 28 se kupuje zvlášť.',p:'6 Kč za kus',u:'https://www.skloobaly.cz/monopol-0-2-l/',e:'Skloobaly.cz'},
+ {id:'b-led',n:'Silikonová forma na led',ok:()=>S.days>3,t:'Na porce do mrazáku. Vyber potravinářský silikon s víčkem a změř, kolik ml se vejde do kostky.',p:'V běžných domácích potřebách'}
+];
+
+function render(){
+ const act=document.activeElement?.id,p=me(),c=calc(p);
+ $('#recs').innerHTML=Object.entries(REC).map(([k,r])=>`<button id="r-${k}" data-r="${k}" aria-pressed="${S.rec===k}"><svg viewBox="0 0 110 200" aria-hidden="true"><use href="#shot" style="--a:${r.a};--b:${r.b};--c:${r.c}"/></svg><b>${r.n}</b><span>${r.t}</span></button>`).join('');
+ $('#lide').innerHTML=S.people.map(q=>`<button id="p-${q.id}" data-p="${q.id}" aria-pressed="${q.id===p.id}">${esc(q.n||'Bez jména')}, ${q.kg} kg</button>`).join('')+'<button class="plus" id="padd">Přidat osobu</button>'+(S.people.length>1?'<button class="plus" id="pdel">Odebrat vybranou</button>':'');
+ if(act!=='jmeno')$('#jmeno').value=p.n;
+ if(act!=='vek')$('#vek').value=p.vek||'';
+ $('#vaha').value=p.kg;$('#kgo').innerHTML=p.kg+' <small>kg</small>';
+ seg($('#sex'),[['m','Muž'],['z','Žena']],p.sex,'sx');
+ seg($('#akt'),[['m','Málo'],['b','Běžně'],['s','Sportuju']],p.akt,'ak');
+ seg($('#dny'),[[1,'1 den'],[3,'3 dny'],[7,'7 dní']],S.days,'dn');
+ $('#zdravi').innerHTML=Object.entries(ZDR).map(([k,z])=>`<label><input type="checkbox" id="z-${k}" data-z="${k}" ${p.z.includes(k)?'checked':''}>${z.l}</label>`).join('');
+ $('#o-med').checked=S.med;$('#o-pepr').checked=S.pepr;
+ $('#t-d').textContent=c.stop?'Dávka':'Dávka '+c.V+'\u00a0ml';
+ if(c.stop){
+  const m=`<div class="stop"><h3>${c.stop}</h3><p>${c.why}</p></div>`;
+  $('#res').innerHTML=m;$('#shop').innerHTML=m;$('#steps').innerHTML='<li style="display:block">Postup se ukáže, až bude spočítaná dávka.</li>';$('#varka').innerHTML=S.batch?batchHtml():'';$('#pg').style.width=0;
+ }else{
+  const L=keys(c),need=p.sex==='m'?110:95,adi=p.kg*3,ex=[];
+  if(c.it.zazvor)ex.push(bar('Zázvor, limit asi 20 g čerstvého',nf(c.it.zazvor/20*100)+' %',c.it.zazvor/20*100));
+  if(c.it.kurkuma)ex.push(bar(`Kurkumin, limit ${nf(adi)} mg`,nf(c.it.kurkuma*10/adi*100)+' %',c.it.kurkuma*10/adi*100));
+  if(c.it.matcha)ex.push(bar(`Kofein asi ${nf(c.it.matcha*32)} mg, limit 200 mg naráz`,nf(c.it.matcha*32/2)+' %',c.it.matcha*32/2));
+  ex.push(bar(`Cukr asi ${nf(c.cu)} g, limit 50 g`,nf(c.cu/50*100)+' %',c.cu/50*100));
+  $('#res').innerHTML=`<div class="res"><div class="dose">${bottle(c)}<div><b>${esc(p.n||'Osoba')}, ${p.kg} kg, 1× denně</b><div class="big">${c.V} <small>ml</small></div><ul class="mix">${L.map(k=>`<li><i style="background:${ING[k].c}"></i><span>${ING[k].s}</span><b>${amt(k,c.it[k])}</b></li>`).join('')}</ul></div></div>
+  <div class="bars">${bar(`Vitamin C asi ${nf(c.vc)} mg, denní potřeba ${need} mg`,nf(c.vc/need*100)+' %',c.vc/need*100,1)}${ex.join('')}</div>
+  ${c.notes.length?`<ul class="note">${c.notes.map(n=>`<li>${n}</li>`).join('')}<li><b>Než začneš, poraď se s lékařem nebo lékárníkem.</b></li></ul>`:''}
+  <a class="btn dark" href="#nakup">Co k tomu nakoupit</a></div>`;
+  $('#shop').innerHTML=[...L].reverse().sort((a,b)=>(ING[a].g||0)-(ING[b].g||0)).map(k=>{const g=ING[k],a=c.it[k]*S.days,h=S.have.includes(k);return `<article class="item ${h?'ok':''}"><div class="pic" style="background:${g.bg}">${ico('i-'+k)}</div><div><h3>${g.n}</h3><div class="am">${amt(k,a)} <small>${g.q(a)}</small></div><p>${g.d}</p><p><b>Tip:</b> ${g.b}</p><label class="ck"><input type="checkbox" id="h-${k}" data-h="${k}" ${h?'checked':''}>Mám doma</label></div></article>`}).join('');
+  const st=steps(c),dn=st.filter(s=>S.done.includes(s[0])).length,r=REC[S.rec];
+  $('#pg').style.width=dn/st.length*100+'%';
+  $('#steps').innerHTML=st.map((s,i)=>{const o=S.done.includes(s[0]),im=s[3]==='shotx'?`<svg viewBox="0 0 110 200" aria-hidden="true"><use href="#shot" style="--a:${r.a};--b:${r.b};--c:${r.c}"/></svg>`:ico(s[3],s[3].startsWith('b-')?'0 0 120 170':undefined);return `<li class="${o?'on':''}"><span class="no">${i+1}</span><div><h3>${s[1]}</h3><p>${s[2]}</p>${s[4]?`<button class="btn tm" id="tmr">${tText()}</button>`:''}</div>${im}<label class="ck"><input type="checkbox" id="s-${s[0]}" data-s="${s[0]}" ${o?'checked':''}>Hotovo</label></li>`}).join('');
+  $('#varka').innerHTML=batchHtml(dn===st.length);
+ }
+ const V=c.V||60;
+ $('#jars').innerHTML=JARS.map(j=>{const f=!c.stop&&j.ok(V);return `<article class="jar ${f?'best':''}">${ico(j.id,'0 0 120 170')}<h3>${j.n}</h3>${f?`<span class="fit">${j.id==='b-led'?'Na 7 dní ji budeš chtít':`Sedí na tvých ${V} ml`}</span>`:''}<p>${j.t}</p><b>${j.p}</b>${j.u?`<a href="${j.u}">${j.e}</a>`:''}</article>`}).join('');
+ if(act)document.getElementById(act)?.focus({preventScroll:true});
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
+}
+const tText=()=>{const s=Math.ceil((tEnd-Date.now())/1000);return tEnd?s>0?`Zbývá ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'Hotovo, můžeš cedit':'Spustit 5 minut'};
+setInterval(()=>{const t=$('#tmr');if(t&&tEnd)t.textContent=tText()},500);
+
+const tog=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const p=me(),d=b.dataset;
+ if(d.r){S.rec=d.r;S.done=[]}
+ else if(d.p)S.sel=+d.p;
+ else if(b.id==='padd'){const id=Math.max(...S.people.map(q=>q.id))+1;S.people.push({id,n:'Osoba '+id,kg:70,vek:35,sex:'z',akt:'b',z:[]});S.sel=id}
+ else if(b.id==='pdel'){S.people=S.people.filter(q=>q.id!==p.id);S.sel=S.people[0].id}
+ else if(b.id==='kgm')p.kg=clamp(p.kg-1,40,150);
+ else if(b.id==='kgp')p.kg=clamp(p.kg+1,40,150);
+ else if(b.parentNode.id==='sex')p.sex=d.v;
+ else if(b.parentNode.id==='akt')p.akt=d.v;
+ else if(b.parentNode.id==='dny')S.days=+d.v;
+ else if(b.id==='tmr'){tEnd=tEnd&&tEnd>Date.now()?0:Date.now()+3e5}
+ else if(b.id==='bsave'){const c=calc(p);if(c.stop)return;S.batch={at:Date.now(),rec:S.rec,V:c.V,days:S.days,who:p.n||'bez jména',drunk:[]};undo=null}
+ else if(b.id==='bdel'){undo=S.batch;S.batch=null}
+ else if(b.id==='bundo'){S.batch=undo;undo=null}
+ else if(d.po)S.batch.drunk=tog(S.batch.drunk,+d.po);
+ else if(b.id==='copy'){const c=calc(p),m=$('#cmsg');m.hidden=false;
+  if(c.stop){m.textContent='Nejdřív nahoře doplň údaje, ať je co kopírovat.';return}
+  const L=keys(c).reverse().filter(k=>!S.have.includes(k));if(!L.length){m.textContent='Všechno už máš doma, můžeš míchat.';return}
+  const t=`X-Shots, ${REC[S.rec].n}, ${S.days} ${pl(S.days,'den','dny','dní')}\n`+L.map(k=>`${ING[k].n}: ${amt(k,c.it[k]*S.days)} (${ING[k].q(c.it[k]*S.days)})`).join('\n');
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>m.textContent='Seznam toho, co ti chybí, je zkopírovaný. Vlož ho do poznámek nebo zprávy.',()=>m.textContent='Kopírování se nepovedlo. Označ seznam níž a zkopíruj ho ručně.');return}
+ else return;
+ render();
+});
+document.addEventListener('input',e=>{const t=e.target,p=me(),d=t.dataset;
+ if(t.id==='vaha')p.kg=+t.value;
+ else if(t.id==='jmeno')p.n=t.value;
+ else if(t.id==='vek')p.vek=parseInt(t.value)||0;
+ else if(t.id==='o-med')S.med=t.checked;
+ else if(t.id==='o-pepr')S.pepr=t.checked;
+ else if(d.z)p.z=tog(p.z,d.z);
+ else if(d.h)S.have=tog(S.have,d.h);
+ else if(d.s)S.done=tog(S.done,d.s);
+ else return;
+ render()});
+
+const tabs=[...document.querySelectorAll('.tab a')];
+const spy=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)tabs.forEach(a=>a.hash==='#'+x.target.id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))}),{rootMargin:'-45% 0px -50% 0px'});
+tabs.forEach(a=>spy.observe($(a.hash)));
+
+function start(d){let L={};try{L=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+ S={...structuredClone(DEF),...L,...(d&&d.people?d:{})};render()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
