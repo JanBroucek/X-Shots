@@ -1,0 +1,4 @@
+# Otisky konfigurace, kterou zkontroloval člověk. Viz .github/SECURITY.md
+371097762f55ed090e79f0f7e3d850c6e445f66a39fc2dbc8dab87ff7315ca11  .github/SECURITY.md
+e35cdcbccea51dced3085885dad0af7970eed948d84a071f93a12f078f7ed211  .github/kontrola_konfigurace.py
+64cad6174ca571b887a768b2b0df313d3bc92550370ff8b4bb6fc7075444737f  .github/workflows/kontrola-konfigurace.yml
